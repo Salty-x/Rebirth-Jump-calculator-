@@ -4,6 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Rebirth &amp; Jump Calculator</title>
+<meta name="description" content="Rebirth and jump calculator with AFK planning. Arabic and English." />
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
 <style>
 :root{
   --bg:#f3f1ec; --card:#fffdf8; --inset:#f0ede5; --border:#ddd8cb; --text:#23211c; --muted:#6f6a5d;
@@ -54,10 +56,33 @@ button.go:active{transform:scale(.985)}
 .s:last-child{border-bottom:0;padding-bottom:0}
 .s:first-child{padding-top:0}
 .s span:first-child{color:var(--muted)}
-.s b{text-align:right}
+.s b{text-align:end}
 .oc{color:var(--oc)}
 .tm{color:var(--time)}
 .foot{font-size:.76rem;color:var(--muted);text-align:center;margin-top:4px}
+.panel{box-shadow:0 10px 28px -16px rgba(0,0,0,.35)}
+.hero{background:linear-gradient(165deg,var(--card),var(--inset))}
+.tools{display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px}
+.tools .mini{margin:0}
+.cmp{margin-bottom:12px}
+.cmp .bar{margin:6px 0 0}
+.cmpTop{display:flex;justify-content:space-between;gap:10px;font-size:.93rem}
+.cmp.best .cmpTop b{color:var(--time)}
+.g-en,.g-ar{font-size:.93rem;line-height:1.6}
+.g-en ol,.g-ar ol{padding-inline-start:1.3em;margin:0 0 12px}
+.g-en li,.g-ar li{margin-bottom:8px}
+html[lang=ar] .g-en,html:not([lang=ar]) .g-ar{display:none}
+html[lang=ar] *{font-family:"Tajawal","Segoe UI",system-ui,sans-serif}
+html[lang=ar] .s b,html[lang=ar] .big,html[lang=ar] #rIncTxt,html[lang=ar] #rDays,html[lang=ar] #rsRoi{unicode-bidi:plaintext}
+dialog{max-height:85vh;overflow:auto}
+.bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--inset);border:1px solid var(--border);margin:10px 0 6px}
+.bar i{display:block;height:100%;transition:width .25s}
+#barNow{background:var(--time)}
+#barGain{background:var(--accent)}
+.tog{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:.92rem;font-weight:600;cursor:pointer}
+.tog input{width:20px;height:20px;padding:0;accent-color:var(--accent)}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--accent);height:32px}
+.mini{margin-top:10px;padding:8px 14px;border:1px solid var(--border);background:var(--inset);color:var(--text);border-radius:10px;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
 dialog{border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);padding:20px;width:min(92vw,400px)}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog h2{font:700 1.2rem/1.2 Georgia,"Times New Roman",serif;margin:0 0 8px}
@@ -69,6 +94,7 @@ dialog p{margin:0 0 16px;color:var(--muted);font-size:.95rem}
 <body>
 <div class="wrap">
   <header>
+    <div class="tools"><button class="mini" type="button" id="helpBtn">How to use</button><button class="mini" type="button" id="langBtn">عربي</button></div>
     <h1>Rebirth &amp; jump calculator</h1>
     <p>1000 Sx = 1 Sp, 1000 Sp = 1 Oc. Jumps move in steps of 10.</p>
   </header>
@@ -81,7 +107,7 @@ dialog p{margin:0 0 16px;color:var(--muted);font-size:.95rem}
         <option value="2">Rebirth grind (current jumps → target rebirth)</option>
         <option value="3">Rebirth grind + extra jumps at the end</option>
         <option value="4">Time to earn a specific amount</option>
-        <option value="5">What can I reach in my AFK time?</option>
+        <option value="5">Plan rebirths with sliders (time limit optional)</option>
       </select>
     </div>
     <div class="g2" id="incomeRow">
@@ -120,6 +146,11 @@ dialog p{margin:0 0 16px;color:var(--muted);font-size:.95rem}
         <option value="r">Lock rebirth, find max jumps</option>
       </select>
     </div>
+    <div class="f" id="gCap" style="display:none">
+      <label for="cap">Stop rebirthing when one takes longer than (hours)</label>
+      <input type="number" id="cap" min="0" step="any" inputmode="decimal" placeholder="e.g. 6 (optional)" />
+      <div class="hint">Your owned currency counts as free. Time left after the last worthwhile rebirth goes into jumps.</div>
+    </div>
     <div class="g2" id="tgtRow">
       <div class="f" id="gTR">
         <label for="tgtR" id="tgtRLabel">Target rebirth</label>
@@ -129,6 +160,11 @@ dialog p{margin:0 0 16px;color:var(--muted);font-size:.95rem}
         <label for="tgtJ" id="tgtJLabel">Target jumps</label>
         <input type="number" id="tgtJ" min="0" max="750" step="10" inputmode="numeric" placeholder="10 – 750" />
       </div>
+    </div>
+    <div class="f" id="gStyle" style="display:none">
+      <label for="style">Rebirth style</label>
+      <select id="style"><option value="s">One at a time (multiplier grows after each rebirth)</option><option value="a">All at once (save up, then rebirth through every level)</option><option value="f">Save up and buy everything at once (I can’t earn below 710 jumps)</option></select>
+      <div class="hint">All at once saves up the full cost of every rebirth at your current multiplier, then rebirths through each level back to back. Same cost, but slower, since the multiplier doesn’t grow along the way. The last option also saves up the jumps you rebuild afterwards, for when you can only earn at 710+ jumps.</div>
     </div>
     <div class="f" id="gSp" style="display:none">
       <label for="tgtSp">Target amount</label>
@@ -141,7 +177,8 @@ dialog p{margin:0 0 16px;color:var(--muted);font-size:.95rem}
 
   <div class="panel">
     <h2>AFK plan</h2>
-    <div class="f">
+    <label class="tog" id="gTog"><input type="checkbox" id="useAfk" /> Plan around my daily AFK hours</label>
+    <div class="f" id="gAfk">
       <label for="afk">Hours you AFK per day</label>
       <input type="number" id="afk" min="0.5" max="24" step="any" inputmode="decimal" placeholder="e.g. 8" />
       <div class="hint">Shows what you earn per day and how many days the goal takes.</div>
@@ -151,7 +188,7 @@ dialog p{margin:0 0 16px;color:var(--muted);font-size:.95rem}
         <div class="f"><label for="days">Days you will AFK</label><input type="number" id="days" min="0" step="any" inputmode="decimal" placeholder="e.g. 3" /></div>
         <div class="f"><label for="totH">Or total hours</label><input type="number" id="totH" min="0" step="any" inputmode="decimal" placeholder="e.g. 24" /></div>
       </div>
-      <div class="hint">Total hours wins if filled. Otherwise it uses hours per day × days.</div>
+      <div class="hint">Total hours wins if filled. Otherwise it uses hours per day × days. Leave all of it blank to explore freely with the sliders.</div>
     </div>
   </div>
 
@@ -163,6 +200,28 @@ dialog p{margin:0 0 16px;color:var(--muted);font-size:.95rem}
       <div class="sub" id="rLbl">Total AFK time needed</div>
       <div class="big" id="rTime">–</div>
       <div class="sub" id="rDays">–</div>
+    </div>
+    <div class="panel" id="rSlide" style="display:none">
+      <h2>Rebirth slider <span class="oc" id="rsVal"></span></h2>
+      <input type="range" id="rs" min="0" max="1" step="1" value="0" aria-label="Rebirths to do" />
+      <div id="jsWrap" style="display:none;margin-top:12px">
+        <label for="js">End jumps<span class="oc" id="jsVal"></span></label>
+        <input type="range" id="js" min="0" max="750" step="10" value="720" aria-label="Jumps to end on" />
+      </div>
+      <div class="hint" id="rsRoi"></div>
+      <button class="mini" type="button" id="bestBtn">Set to best value</button>
+    </div>
+    <div class="panel" id="rInc" style="display:none">
+      <h2>Income per second</h2>
+      <div class="oc" id="rIncTxt" style="font-weight:700"></div>
+      <div class="bar"><i id="barNow"></i><i id="barGain"></i></div>
+      <div class="hint" id="rIncSub"></div>
+    </div>
+    <div class="panel" id="rCmp" style="display:none">
+      <h2>Style comparison</h2>
+      <div id="cmpList"></div>
+      <div class="hint">The shortest bar is the fastest.</div>
+      <div class="hint">Save up everything also saves the jumps you rebuild afterwards, for when you can only earn at 710+ jumps.</div>
     </div>
     <div class="panel" id="rAfk">
       <h2>Your AFK plan</h2>
@@ -186,6 +245,25 @@ dialog p{margin:0 0 16px;color:var(--muted);font-size:.95rem}
   </div>
 </div>
 
+<dialog id="guide" aria-labelledby="gT">
+<div class="g-en"><h2 id="gT">How to use</h2><ol>
+<li>Pick what you want to work out from the first menu.</li>
+<li>Enter your income per second in Sx, your multiplier, and your current rebirth and jumps. Jumps move in steps of 10.</li>
+<li>Optional: add the currency you already have. It counts as free.</li>
+<li>Choose a rebirth style: one at a time, all at once, or save up everything.</li>
+<li>In the planning mode, drag the sliders. Leave the time blank to explore, or enter hours to see the most you can reach.</li>
+<li>Press Calculate, then check the comparison to see which style is fastest.</li></ol>
+<p>Remember: each rebirth resets your jumps to 0 and adds +0.5x.</p></div>
+<div class="g-ar" dir="rtl"><h2>طريقة الاستخدام</h2><ol>
+<li>اختر ما تريد حسابه من القائمة الأولى.</li>
+<li>أدخل دخلك في الثانية بوحدة Sx، والمضاعف، والريبيرث والقفزات الحالية. القفزات تكون بمضاعفات العشرة.</li>
+<li>اختياري: أضف العملة التي تملكها الآن، وتُحتسب مجانًا.</li>
+<li>اختر أسلوب الريبيرث: واحد تلو الآخر، أو دفعة واحدة، أو «ادّخر كل شيء».</li>
+<li>في وضع التخطيط حرّك المنزلقات. اترك الوقت فارغًا للاستكشاف، أو أدخل ساعات لتعرف أقصى ما تصل إليه.</li>
+<li>اضغط «احسب» ثم راجع المقارنة لمعرفة الأسلوب الأسرع.</li></ol>
+<p>تذكّر: كل ريبيرث يُرجع القفزات إلى الصفر ويضيف +0.5x.</p></div>
+<button class="go" type="button" id="guideOk">Got it</button>
+</dialog>
 <dialog id="pop" aria-labelledby="popT"><h2 id="popT"></h2><p id="popM"></p><button class="go" type="button" id="popOk">Got it</button></dialog>
 <script>
 // Jump costs from the in-game table, one entry per 10 jumps (0-10 up to 740-750).
@@ -200,7 +278,8 @@ const TIERS=('259 1.6k 9.95k 61.6k 381k 2.36M 14.6M 90.5M 560M 0 0 0 0 0 0 0 '+
   const m=s.match(/^([\d.]+)([A-Za-z]*)$/); return parseFloat(m[1])*(SUFX[m[2]]||1);
 });
 const $=id=>document.getElementById(id);
-const IDS=['mode','income','multiplier','curR','curJ','tgtR','tgtJ','tgtSp','spUnit','afk','lock','days','totH','bal','balUnit'];
+const IDS=['mode','income','multiplier','curR','curJ','tgtR','tgtJ','tgtSp','spUnit','afk','lock','days','totH','bal','balUnit','style','cap'];
+let RO=null,LA=null,BR=0,JO=null;
 
 function jumpCost(from,to){
   if(to<=from) return 0;
@@ -224,7 +303,7 @@ function err(msg){$('err').textContent=msg;$('err').style.display='block';$('out
 function toggle(){
   const m=$('mode').value, show=(id,on,d)=>{$(id).style.display=on?(d||'block'):'none';};
   const lk=$('lock').value, r5=m==='5';
-  show('gMult',m!=='4'); show('curRow',m!=='4','grid'); show('gLock',r5); show('gReach',r5);
+  show('gMult',m!=='4'); show('curRow',m!=='4','grid'); show('gLock',r5); show('gReach',r5); show('gStyle',m==='2'||m==='3'||r5); show('gCap',r5&&lk==='n'); show('gTog',!r5); show('gAfk',r5||$('useAfk').checked);
   show('tgtRow',m!=='4'&&(!r5||lk!=='n'),'grid');
   show('gTR',m==='2'||m==='3'||(r5&&lk==='r')); show('gTJ',m==='1'||m==='3'||(r5&&lk==='j')); show('gSp',m==='4');
   $('tgtRLabel').textContent=r5?'Locked rebirth':'Target rebirth';
@@ -237,6 +316,15 @@ function pop(title,msg){
   $('out').style.display='none'; $('err').style.display='none';
   const d=$('pop'); if(d.showModal) d.showModal(); else alert(title+'\n'+msg);
 }
+function incBar(income,mult,am){
+  const p=$('rInc');
+  if(!(am>mult)){p.style.display='none';return;}
+  p.style.display='';
+  const share=mult/am*100;
+  $('barNow').style.width=share+'%'; $('barGain').style.width=(100-share)+'%';
+  $('rIncTxt').textContent=fmt(income)+' / s → '+fmt(income*am/mult)+' / s';
+  $('rIncSub').textContent='+'+((am/mult-1)*100).toFixed(1)+'% income ('+mult.toFixed(1)+'x → '+am.toFixed(1)+'x)';
+}
 function getBal(){const v=parseFloat($('bal').value);return (v>0?v:0)*parseFloat($('balUnit').value);}
 function snap(el){
   if(el.value==='') return;
@@ -246,18 +334,18 @@ function snap(el){
 }
 
 function calculate(){
-  $('err').style.display='none';
+  $('err').style.display='none'; $('rInc').style.display='none'; $('rCmp').style.display='none';
   const m=$('mode').value;
   const income=parseFloat($('income').value)*1e21, mult=parseFloat($('multiplier').value);
   const curR=parseInt($('curR').value), curJ=parseInt($('curJ').value);
   const tgtR=parseInt($('tgtR').value), tgtJ=parseInt($('tgtJ').value);
   let tgtSp=parseFloat($('tgtSp').value);
   const afk=parseFloat($('afk').value);
-  const bal=getBal();
+  const bal=getBal(), once=$('style').value!=='s', fl=$('style').value==='f', useAfk=$('useAfk').checked;
 
   if(isNaN(income)||income<=0) return err('Enter an income per second greater than 0.');
-  if(m!=='5'&&(isNaN(afk)||afk<=0||afk>24)) return err('Enter AFK hours per day between 0 and 24.');
-  if(m==='5') return reachMode(income,mult,curR,curJ,tgtR,tgtJ,afk);
+  if(m!=='5'&&useAfk&&(isNaN(afk)||afk<=0||afk>24)) return err('Enter AFK hours per day between 0 and 24.');
+  if(m==='5'){RO=null; JO=null; LA=[income,mult,curR,curJ,tgtR,tgtJ,afk]; return reachMode(...LA);}
 
   let hours=0, cost=0, rate=income*3600, startRate=rate, multText=null, foot='';
 
@@ -285,20 +373,23 @@ function calculate(){
         if(!okJ(tgtJ)) return err('Extra jumps must be a multiple of 10 between 0 and 750.');
         if(tgtJ>0){const c=jumpCost(0,tgtJ); const pay=Math.min(left,c); left-=pay; hours+=(c-pay)/(base*am*3600); cost+=c;}
       }
-      rate=base*am*3600; multText=mult.toFixed(1)+'x → '+am.toFixed(1)+'x';
+      if(once){const s=sim({base,curR,curJ,mult,bal,once,floor:fl},tgtR,m==='3'?tgtJ:0); hours=s.h; cost=s.k; am=s.am;}
+      incBar(income,mult,am); cmpShow(base,mult,curR,curJ,bal,tgtR,m==='3'?tgtJ:0); rate=base*am*3600; multText=mult.toFixed(1)+'x → '+am.toFixed(1)+'x';
       foot='Each rebirth adds +0.5x. Income per hour shown is the final rate.';
     }
   }
 
   const days=hours/afk, dayEarn=startRate*afk;
   const finish=new Date(); finish.setDate(finish.getDate()+Math.ceil(days));
-  $('rLbl').textContent='Total AFK time needed'; $('rAfk').style.display=''; $('rowAlt').style.display='none';
+  $('rLbl').textContent='Total AFK time needed'; $('rAfk').style.display=useAfk?'':'none';
+  if((m==='2'||m==='3')&&!fl&&!isNaN(mult)&&mult>0){const o=sim({base:income/mult,curR,curJ,mult,bal,once:!once},tgtR,m==='3'?tgtJ:0); $('rAltL').textContent=once?'One at a time would take':'All at once would take'; $('rAltV').textContent=fmtTime(o.h); $('rowAlt').style.display='flex';}
+  else $('rowAlt').style.display='none';
   $('rTime').textContent=fmtTime(hours);
-  $('rDays').textContent='about '+days.toFixed(1)+' days at '+afk+' h/day';
+  $('rDays').textContent=useAfk?'about '+days.toFixed(1)+' days at '+afk+' h/day':'';
   $('rDay').textContent=fmt(dayEarn);
   $('rWeek').textContent=fmt(dayEarn*7);
   $('rDaysN').textContent=Math.ceil(days)+(Math.ceil(days)===1?' day':' days');
-  $('rDate').textContent=finish.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  $('rDate').textContent=finish.toLocaleDateString(LANG==='ar'?'ar-u-nu-latn':undefined,{weekday:'short',month:'short',day:'numeric'});
   $('rCost').textContent=fmt(cost);
   $('rowMult').style.display=multText?'flex':'none';
   if(multText) $('rMult').textContent=multText;
@@ -311,11 +402,12 @@ function calculate(){
 function sim(c,R,J){
   let h=0,k=0,am=c.mult,left=c.bal;
   if(R<=c.curR){k=jumpCost(c.curJ,J);return{h:Math.max(0,k-c.bal)/(c.base*am*3600),k,am};}
-  for(let r=c.curR+1;r<=R;r++){
+  if(c.once){let s=0;for(let r=c.curR+1;r<=R;r++) s+=jumpCost(r===c.curR+1?c.curJ:0,r*10);const p=Math.min(left,s);left-=p;h+=(s-p)/(c.base*am*3600);k+=s;am+=0.5*(R-c.curR);}
+  else for(let r=c.curR+1;r<=R;r++){
     const s=jumpCost(r===c.curR+1?c.curJ:0,r*10);
     const p=Math.min(left,s);left-=p;h+=(s-p)/(c.base*am*3600);k+=s;am+=0.5;
   }
-  if(J>0){const s=jumpCost(0,J);const p=Math.min(left,s);left-=p;h+=(s-p)/(c.base*am*3600);k+=s;}
+  if(J>0){const s=jumpCost(0,J);const p=Math.min(left,s);left-=p;h+=(s-p)/(c.base*(c.floor?c.mult:am)*3600);k+=s;}
   return{h,k,am};
 }
 // Most jumps affordable within H hours after reaching rebirth R (-1 if R itself is out of reach).
@@ -336,12 +428,10 @@ function reachMode(income,mult,curR,curJ,tgtR,tgtJ,afk){
   let H;
   if(tot>0) H=tot;
   else{
-    if(isNaN(afk)||afk<=0||afk>24) return err('Enter AFK hours per day between 0 and 24, or fill in total hours.');
-    if(isNaN(days)||days<=0) return err('Enter how many days you will AFK, or fill in total hours.');
-    H=afk*days;
+    H=(afk>0&&afk<=24&&days>0)?afk*days:Infinity;
   }
-  const c={base:income/mult,curR,curJ,mult,bal:getBal()}, lk=$('lock').value;
-  let R,J,label='You can reach',alt=null;
+  const c={base:income/mult,curR,curJ,mult,bal:getBal(),once:$('style').value!=='s',floor:$('style').value==='f'}, free=H===Infinity, lk=free?'n':$('lock').value;
+  let R,J,label='You can reach',alt=null,maxRv=curR,capR=curR;
   if(lk==='j'){
     if(!okJ(tgtJ)) return err('Locked jumps must be a multiple of 10 between 0 and 750.');
     let min=Infinity; R=-1;
@@ -356,10 +446,18 @@ function reachMode(income,mult,curR,curJ,tgtR,tgtJ,afk){
   }else{
     R=curR;
     for(let r=curR+1;r<=75;r++){if(sim(c,r,0).h>H+1e-9) break; R=r;}
-    J=maxJ(c,R,H);
-    if(R>curR) alt=maxJ(c,curR,H);
+    maxRv=R; const capIn=parseFloat($('cap').value);
+    if(capIn>0){let cr=curR;for(let r=curR+1;r<=maxRv;r++){if(sim(c,r,0).h-sim(c,r-1,0).h>capIn+1e-9) break; cr=r;} capR=cr;} else capR=maxRv;
+    R=RO!==null?Math.max(curR,Math.min(RO,maxRv)):capR;
+    if(free){
+      if(RO===null&&!(capIn>0)) R=Math.min(maxRv,curR+1);
+      J=Math.max(0,Math.min(750,JO!==null?JO:720));
+    }else{
+      J=maxJ(c,R,H);
+      if(R>curR) alt=maxJ(c,curR,H);
+    }
   }
-  if(R<=curR&&J<=curJ){
+  if(!free&&RO===null&&R<=curR&&J<=curJ){
     const opts=[];
     if(lk!=='j'&&curJ<750) opts.push(sim(c,curR,curJ+10).h);
     if(curR<75) opts.push(sim(c,curR+1,lk==='j'?J:0).h);
@@ -368,14 +466,14 @@ function reachMode(income,mult,curR,curJ,tgtR,tgtJ,afk){
     return pop('These hours won\u2019t progress you','With '+fmtTime(H)+' of AFK you can\u2019t afford a single step forward'+(lk==='j'?' and still finish on '+J+' jumps':'')+'. The next step needs '+fmtTime(need)+', so you need '+fmtTime(Math.max(0,need-H))+' more AFK time.');
   }
   const s=sim(c,R,J);
-  $('rLbl').textContent=label;
+  $('rLbl').textContent=free?'Your plan':label;
   $('rTime').textContent='Rebirth '+R+(J>0?' + '+J+' jumps':'');
-  $('rDays').textContent='uses '+fmtTime(s.h)+' of '+fmtTime(H)+' ('+fmtTime(Math.max(0,H-s.h))+' spare)';
+  $('rDays').textContent=free?'needs '+fmtTime(s.h)+' of earning time. Move the sliders to explore.':'uses '+fmtTime(s.h)+' of '+fmtTime(H)+' ('+fmtTime(Math.max(0,H-s.h))+' spare)';
   $('rAfk').style.display='none';
   $('rCost').textContent=fmt(s.k);
   $('rowMult').style.display=R>curR?'flex':'none';
   $('rMult').textContent=mult.toFixed(1)+'x → '+s.am.toFixed(1)+'x';
-  $('rRate').textContent=fmt(c.base*s.am*3600)+' / h';
+  $('rRate').textContent=fmt(c.base*s.am*3600)+' / h'; incBar(income,mult,s.am); cmpShow(c.base,mult,curR,curJ,c.bal,R,J);
   if(alt!==null){$('rAltL').textContent='Jumps only, no rebirths';$('rAltV').textContent=alt+' jumps';$('rowAlt').style.display='flex';}
   else if(lk!=='r'&&R<75){
     const nx=sim(c,R+1,lk==='j'?J:0).h;
@@ -384,15 +482,26 @@ function reachMode(income,mult,curR,curJ,tgtR,tgtJ,afk){
     $('rowAlt').style.display='flex';
   }else $('rowAlt').style.display='none';
   $('rFoot').textContent='Each rebirth adds +0.5x. Jumps count from 0 after your last rebirth.'+(c.bal>0?' Your '+fmt(c.bal)+' balance is counted.':'');
+  if(lk==='n'&&maxRv>curR){
+    $('rSlide').style.display='';
+    if(RO===null){$('rs').min=curR;$('rs').max=maxRv;$('rs').value=R;}
+    $('rsVal').textContent=': rebirth '+R;
+    $('jsWrap').style.display=free?'':'none';
+    if(free){if(JO===null) $('js').value=J; $('jsVal').textContent=': '+J+' jumps';}
+    const capV=parseFloat($('cap').value), nt=capR<maxRv?sim(c,capR+1,0).h-sim(c,capR,0).h:0, bst=capR;
+    BR=capR;
+    $('rsRoi').textContent=capV>0?(bst===curR?'Even the next rebirth takes longer than '+fmtTime(capV)+' to re-earn, so spend your time on jumps.':bst===maxRv?'Every rebirth you can afford takes under '+fmtTime(capV)+' to re-earn. Leftover time goes to jumps.':'Stop at rebirth '+bst+'. Rebirth '+(bst+1)+' takes '+fmtTime(nt)+' to re-earn, over your '+fmtTime(capV)+' cap. Leftover time goes to jumps.')+' Slide to compare.':'Add a rebirth time cap above to get a best-value stop. Slide to compare.';
+  }else $('rSlide').style.display='none';
   $('out').style.display='block';
 }
 
 function save(){
-  try{const d={};IDS.forEach(i=>d[i]=$(i).value);localStorage.setItem('rjc_v3',JSON.stringify(d));}catch(e){}
+  try{const d={};IDS.forEach(i=>d[i]=$(i).value);d.useAfk=$('useAfk').checked;localStorage.setItem('rjc_v3',JSON.stringify(d));}catch(e){}
 }
 function load(){
   try{
     const d=JSON.parse(localStorage.getItem('rjc_v3')||'null');
+    if(d) $('useAfk').checked=!!d.useAfk;
     if(d) IDS.forEach(i=>{if(d[i]!==undefined&&d[i]!==null) $(i).value=d[i];});
   }catch(e){}
   toggle();
@@ -401,11 +510,196 @@ function load(){
 IDS.forEach(i=>$(i).addEventListener('input',save));
 $('mode').addEventListener('change',()=>{toggle();save();});
 ['curJ','tgtJ'].forEach(i=>$(i).addEventListener('change',()=>{snap($(i));save();}));
+$('useAfk').addEventListener('change',()=>{toggle();save();});
+$('js').addEventListener('input',()=>{JO=parseInt($('js').value);reachMode(...LA);});
+$('rs').addEventListener('input',()=>{RO=parseInt($('rs').value);reachMode(...LA);});
+$('bestBtn').addEventListener('click',()=>{RO=BR;$('rs').value=BR;reachMode(...LA);});
 $('popOk').addEventListener('click',()=>$('pop').close());
 $('lock').addEventListener('change',()=>{toggle();save();});
 $('calc').addEventListener('click',calculate);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT') calculate();});
 load();
+</script>
+<script>
+// Style comparison: one at a time vs all at once vs save up everything.
+function cmpShow(base,mult,curR,curJ,bal,R,J){
+  const P=$('rCmp');
+  if(R<=curR){P.style.display='none';return;}
+  const rows=[['One at a time',{}],['All at once',{once:1}],['Save up everything',{once:1,floor:1}]]
+    .map(([n,o])=>[n,sim(Object.assign({base,curR,curJ,mult,bal},o),R,J).h]);
+  const mx=Math.max(...rows.map(r=>r[1])), mn=Math.min(...rows.map(r=>r[1]));
+  P.style.display='';
+  $('cmpList').innerHTML=rows.map(([n,h])=>'<div class="cmp'+(h===mn?' best':'')+'"><div class="cmpTop"><span>'+n+'</span><b>'+fmtTime(h)+(h===mn?' ★':'')+'</b></div><div class="bar"><i style="width:'+(mx>0?h/mx*100:0)+'%;background:var(--'+(h===mn?'time':'accent')+')"></i></div></div>').join('');
+}
+
+// Language layer: translates text on screen without touching the calculator logic.
+let LANG='en';
+const AR={
+'Rebirth & jump calculator':'حاسبة الريبيرث والقفزات',
+'1000 Sx = 1 Sp, 1000 Sp = 1 Oc. Jumps move in steps of 10.':'كل 1000 Sx = 1 Sp، وكل 1000 Sp = 1 Oc. القفزات تكون بمضاعفات العشرة.',
+'How to use':'طريقة الاستخدام',
+'What do you want to work out?':'ماذا تريد أن تحسب؟',
+'Reach target jumps (no rebirths)':'الوصول إلى عدد قفزات معيّن (بدون ريبيرث)',
+'Rebirth grind (current jumps → target rebirth)':'تجميع الريبيرث (من قفزاتك الحالية إلى المستوى المطلوب)',
+'Rebirth grind + extra jumps at the end':'تجميع الريبيرث + قفزات إضافية في النهاية',
+'Time to earn a specific amount':'الوقت اللازم لجمع مبلغ محدد',
+'Plan rebirths with sliders (time limit optional)':'خطّط الريبيرث بالمنزلقات (تحديد الوقت اختياري)',
+'Income per second (Sx)':'الدخل في الثانية (Sx)',
+'Current multiplier (x)':'المضاعف الحالي (x)',
+'Currency you have right now (optional)':'العملة التي تملكها الآن (اختياري)',
+'Counted toward the cost, so it shortens the time needed.':'تُحسب من التكلفة، فتقلّل الوقت المطلوب.',
+'Current rebirth':'الريبيرث الحالي',
+'Current jumps':'القفزات الحالية',
+'Lock a target':'ثبّت هدفًا',
+'Nothing: show the most I can reach':'بدون تثبيت: أظهر أقصى ما أستطيع الوصول إليه',
+'Lock final jumps, find max rebirth':'ثبّت القفزات النهائية واحسب أعلى ريبيرث',
+'Lock rebirth, find max jumps':'ثبّت الريبيرث واحسب أعلى قفزات',
+'Stop rebirthing when one takes longer than (hours)':'أوقف الريبيرث عندما يستغرق أحدها أكثر من (ساعات)',
+'Your owned currency counts as free. Time left after the last worthwhile rebirth goes into jumps.':'عملتك الحالية تُحتسب مجانًا، والوقت المتبقي بعد آخر ريبيرث مجدٍ يُصرف على القفزات.',
+'Target rebirth':'الريبيرث المطلوب',
+'Locked rebirth':'الريبيرث المثبّت',
+'Target jumps':'القفزات المطلوبة',
+'Extra jumps after rebirths':'قفزات إضافية بعد الريبيرث',
+'Locked final jumps':'القفزات النهائية المثبّتة',
+'Rebirth style':'أسلوب الريبيرث',
+'One at a time (multiplier grows after each rebirth)':'واحد تلو الآخر (يزيد المضاعف بعد كل ريبيرث)',
+'All at once (save up, then rebirth through every level)':'دفعة واحدة (تدّخر ثم تعمل ريبيرث عبر كل المستويات)',
+'Save up and buy everything at once (I can’t earn below 710 jumps)':'ادّخر واشترِ كل شيء دفعة واحدة (لا أستطيع الكسب تحت 710 قفزة)',
+'All at once saves up the full cost of every rebirth at your current multiplier, then rebirths through each level back to back.':'أسلوب «دفعة واحدة» يدّخر تكلفة كل ريبيرث بمضاعفك الحالي، ثم تعمل ريبيرث عبر كل مستوى متتاليًا.',
+'Same cost, but slower, since the multiplier doesn’t grow along the way.':'التكلفة نفسها، لكنه أبطأ لأن المضاعف لا يزيد أثناء الطريق.',
+'The last option also saves up the jumps you rebuild afterwards, for when you can only earn at 710+ jumps.':'الخيار الأخير يدّخر أيضًا القفزات التي تعيد بناءها لاحقًا، لمن لا يكسب إلا عند 710 قفزة فأكثر.',
+'Target amount':'المبلغ المطلوب',
+'AFK plan':'خطة AFK',
+'Plan around my daily AFK hours':'خطّط حسب ساعات AFK اليومية',
+'Hours you AFK per day':'ساعات AFK في اليوم',
+'Shows what you earn per day and how many days the goal takes.':'يعرض ما تكسبه يوميًا وعدد الأيام اللازمة للهدف.',
+'Days you will AFK':'عدد أيام AFK',
+'Or total hours':'أو إجمالي الساعات',
+'Total hours wins if filled.':'إجمالي الساعات له الأولوية إن تم ملؤه.',
+'Otherwise it uses hours per day × days.':'وإلا فيُحسب: ساعات اليوم × الأيام.',
+'Leave all of it blank to explore freely with the sliders.':'اتركها فارغة لتستكشف بحرّية بالمنزلقات.',
+'Calculate':'احسب',
+'Got it':'فهمت',
+'Total AFK time needed':'إجمالي وقت AFK المطلوب',
+'Rebirth slider':'منزلق الريبيرث',
+'End jumps':'القفزات النهائية',
+'Set to best value':'اضبط على الأنسب',
+'Style comparison':'مقارنة الأساليب',
+'One at a time':'واحد تلو الآخر',
+'All at once':'دفعة واحدة',
+'Save up everything':'ادّخر كل شيء',
+'The shortest bar is the fastest.':'الشريط الأقصر هو الأسرع.',
+'Save up everything also saves the jumps you rebuild afterwards, for when you can only earn at 710+ jumps.':'«ادّخر كل شيء» يدّخر أيضًا القفزات التي تعيد بناءها لاحقًا، لمن لا يكسب إلا عند 710 قفزة فأكثر.',
+'Income per second':'الدخل في الثانية',
+'Your AFK plan':'خطة AFK الخاصة بك',
+'Earned per day':'الربح اليومي',
+'Earned per week':'الربح الأسبوعي',
+'Days to finish':'الأيام اللازمة',
+'Estimated finish date':'تاريخ الانتهاء المتوقع',
+'Details':'التفاصيل',
+'Total cost':'إجمالي التكلفة',
+'Multiplier':'المضاعف',
+'Income per hour':'الدخل في الساعة',
+'You can reach':'يمكنك الوصول إلى',
+'Your plan':'خطتك',
+'Jumps only, no rebirths':'قفزات فقط، بدون ريبيرث',
+'One at a time would take':'سيستغرق بأسلوب واحد تلو الآخر',
+'All at once would take':'سيستغرق بأسلوب دفعة واحدة',
+'Unit':'الوحدة',
+'Rebirths to do':'عدد مرات الريبيرث',
+'Jumps to end on':'القفزات النهائية',
+'Not enough hours':'الساعات غير كافية',
+'These hours won’t progress you':'هذه الساعات لن تتقدّم بك',
+'Nothing left to reach':'لا شيء متبقٍّ للوصول إليه',
+'You are already at the maximum rebirth and jumps.':'أنت بالفعل عند أقصى ريبيرث وأقصى قفزات.',
+'Each rebirth adds +0.5x.':'كل ريبيرث يضيف +0.5x.',
+'Income per hour shown is the final rate.':'الدخل في الساعة المعروض هو المعدل النهائي.',
+'Daily earnings use your current rate.':'الربح اليومي يعتمد على معدلك الحالي.',
+'Jumps count from 0 after your last rebirth.':'تبدأ القفزات من الصفر بعد آخر ريبيرث.',
+'Leftover time goes to jumps.':'الوقت المتبقي يُصرف على القفزات.',
+'Add a rebirth time cap above to get a best-value stop.':'أضف حدًّا زمنيًا للريبيرث في الأعلى لتعرف نقطة التوقف الأنسب.',
+'Slide to compare.':'حرّك المنزلق للمقارنة.',
+'Enter an income per second greater than 0.':'أدخل دخلًا في الثانية أكبر من 0.',
+'Enter AFK hours per day between 0 and 24.':'أدخل ساعات AFK اليومية بين 0 و 24.',
+'Enter a target amount greater than 0.':'أدخل مبلغًا مطلوبًا أكبر من 0.',
+'Enter a current multiplier greater than 0.':'أدخل مضاعفًا حاليًا أكبر من 0.',
+'Current jumps must be a multiple of 10 between 0 and 750.':'يجب أن تكون القفزات الحالية من مضاعفات العشرة بين 0 و750.',
+'Target jumps must be a multiple of 10, higher than your current jumps, and at most 750.':'يجب أن تكون القفزات المطلوبة من مضاعفات العشرة، وأعلى من قفزاتك الحالية، وبحد أقصى 750.',
+'Current rebirth must be between 0 and 75.':'يجب أن يكون الريبيرث الحالي بين 0 و 75.',
+'Target rebirth must be higher than current rebirth and at most 75.':'يجب أن يكون الريبيرث المطلوب أعلى من الحالي وبحد أقصى 75.',
+'Extra jumps must be a multiple of 10 between 0 and 750.':'يجب أن تكون القفزات الإضافية من مضاعفات العشرة بين 0 و750.',
+'Locked jumps must be a multiple of 10 between 0 and 750.':'يجب أن تكون القفزات المثبّتة من مضاعفات العشرة بين 0 و750.',
+'Locked rebirth must be higher than your current rebirth and at most 75.':'يجب أن يكون الريبيرث المثبّت أعلى من الحالي وبحد أقصى 75.'
+};
+const PAT=[
+[/^e\.g\. (.+?)( \(optional\))?$/,(a,b)=>'مثال: '+a+(b?' (اختياري)':'')],
+[/^about (.+) days at (.+) h\/day$/,(d,h)=>'حوالي '+d+' يوم بمعدل '+h+' ساعة يوميًا'],
+[/^(\d+) days?$/,n=>n==1?'يوم واحد':n==2?'يومان':n<=10?n+' أيام':n+' يومًا'],
+[/^Rebirth (\d+)(?: \+ (\d+) jumps)?$/,(r,j)=>'ريبيرث '+r+(j?' + '+j+' قفزة':'')],
+[/^Rebirth (\d+)(?: \+ (\d+) jumps)? needs$/,(r,j)=>'ريبيرث '+r+(j?' + '+j+' قفزة':'')+' يحتاج'],
+[/^(\d+) jumps$/,n=>n+' قفزة'],
+[/^: rebirth (\d+)$/,r=>': ريبيرث '+r],
+[/^: (\d+) jumps$/,j=>': '+j+' قفزة'],
+[/^You can reach \(jumps locked at (\d+)\)$/,n=>'يمكنك الوصول إلى (القفزات مثبّتة عند '+n+')'],
+[/^You can reach \(rebirth locked at (\d+)\)$/,n=>'يمكنك الوصول إلى (الريبيرث مثبّت عند '+n+')'],
+[/^uses (.+) of (.+) \((.+) spare\)$/,(a,b,c)=>'يستخدم '+a+' من '+b+' (يتبقى '+c+')'],
+[/^needs (.+) of earning time\. Move the sliders to explore\.$/,t=>'يحتاج '+t+' من وقت الكسب. حرّك المنزلقات للاستكشاف.'],
+[/^(.+) \((.+) short\)$/,(t,s)=>t+' (ينقصك '+s+')'],
+[/^\+([\d.]+)% income \((.+)\)$/,(p,m)=>'+'+p+'% زيادة في الدخل ('+m+')'],
+[/^Your (.+) balance is (?:already )?counted\.$/,b=>'رصيدك البالغ '+b+' محسوب ضمن التكلفة.'],
+[/^Reaching (\d+) jumps needs at least (.+) of AFK, and you only have (.+)\.$/,(n,a,b)=>'الوصول إلى '+n+' قفزة يحتاج '+a+' على الأقل من AFK، ولديك '+b+' فقط.'],
+[/^Rebirth (\d+) needs (.+) of AFK, and you only have (.+)\.$/,(n,a,b)=>'ريبيرث '+n+' يحتاج '+a+' من AFK، ولديك '+b+' فقط.'],
+[/^You need (.+) more\.$/,t=>'ينقصك '+t+'.'],
+[/^With (.+) of AFK you can’t afford a single step forward(?: and still finish on (\d+) jumps)?\.$/,(t,j)=>'بـ '+t+' من AFK لا يمكنك التقدّم ولو خطوة واحدة'+(j?' والانتهاء عند '+j+' قفزة':'')+'.'],
+[/^The next step needs (.+), so you need (.+) more AFK time\.$/,(a,b)=>'الخطوة التالية تحتاج '+a+'، أي ينقصك '+b+' من وقت AFK.'],
+[/^Even the next rebirth takes longer than (.+) to re-earn, so spend your time on jumps\.$/,t=>'حتى الريبيرث التالي يحتاج أكثر من '+t+' لتعويضه، فاصرف وقتك على القفزات.'],
+[/^Every rebirth you can afford takes under (.+) to re-earn\.$/,t=>'كل ريبيرث تستطيع تحمّله يستغرق أقل من '+t+' لتعويضه.'],
+[/^Stop at rebirth (\d+)\.$/,n=>'توقّف عند ريبيرث '+n+'.'],
+[/^Rebirth (\d+) takes (.+) to re-earn, over your (.+) cap\.$/,(n,a,b)=>'ريبيرث '+n+' يستغرق '+a+' لتعويضه، وهذا يتجاوز حدّك '+b+'.']
+];
+const orig=new WeakMap(), wrote=new WeakMap();
+function u(s){return s.replace(/(\d+)d\b/g,'$1ي').replace(/(\d+)h\b/g,'$1س').replace(/(\d+)m\b/g,'$1د').replace(/ \/ h\b/g,' / ساعة').replace(/ \/ s\b/g,' / ث');}
+function conv(t){
+  if(AR[t]) return AR[t];
+  for(const [re,fn] of PAT){const m=t.match(re); if(m) return u(fn(...m.slice(1)));}
+  const p=t.split(/(?<=\.)\s+/);
+  return p.length>1?p.map(conv).join(' '):u(t);
+}
+function tr(s){const t=s.trim(); return t?s.replace(t,()=>conv(t)):s;}
+function loc(n){
+  if(n.nodeType===3){
+    const v=n.nodeValue; if(wrote.get(n)===v||!v.trim()) return;
+    orig.set(n,v); const r=tr(v); wrote.set(n,r); if(r!==v) n.nodeValue=r;
+  }else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.tagName)) n.childNodes.forEach(loc);
+}
+new MutationObserver(ms=>{if(LANG!=='ar') return; ms.forEach(m=>m.type==='characterData'?loc(m.target):m.addedNodes.forEach(loc));})
+  .observe(document.body,{childList:true,subtree:true,characterData:true});
+function setLang(l){
+  LANG=l; const h=document.documentElement; h.lang=l; h.dir=l==='ar'?'rtl':'ltr';
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  for(let n;n=w.nextNode();){
+    if(n.parentNode.closest('script,style')) continue;
+    const v=n.nodeValue; if(!v.trim()) continue;
+    if(wrote.get(n)!==v) orig.set(n,v);
+    const r=l==='ar'?tr(orig.get(n)):orig.get(n); wrote.set(n,r); if(r!==v) n.nodeValue=r;
+  }
+  document.querySelectorAll('[placeholder],[aria-label]').forEach(e=>['placeholder','aria-label'].forEach(a=>{
+    if(!e.hasAttribute(a)) return; const k='o_'+a.replace('-','_');
+    if(!e.dataset[k]) e.dataset[k]=e.getAttribute(a);
+    e.setAttribute(a,l==='ar'?tr(e.dataset[k]):e.dataset[k]);
+  }));
+  document.title=l==='ar'?'حاسبة الريبيرث والقفزات':'Rebirth & Jump Calculator';
+  $('langBtn').textContent=l==='ar'?'EN':'عربي';
+  try{localStorage.setItem('rjc_lang',l);}catch(e){}
+  if($('out').style.display==='block'){ if($('mode').value==='5'&&LA) reachMode(...LA); else calculate(); }
+}
+$('langBtn').addEventListener('click',()=>setLang(LANG==='ar'?'en':'ar'));
+$('helpBtn').addEventListener('click',()=>$('guide').showModal&&$('guide').showModal());
+$('guideOk').addEventListener('click',()=>$('guide').close());
+$('guide').addEventListener('click',e=>{if(e.target===$('guide')) $('guide').close();});
+let savedLang=null; try{savedLang=localStorage.getItem('rjc_lang');}catch(e){}
+setLang(savedLang||((navigator.language||'').startsWith('ar')?'ar':'en'));
+try{if(!localStorage.getItem('rjc_seen')){localStorage.setItem('rjc_seen','1'); if($('guide').showModal) $('guide').showModal();}}catch(e){}
 </script>
 </body>
 </html>
