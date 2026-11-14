@@ -163,8 +163,8 @@ dialog p{margin:0 0 16px;color:var(--muted);font-size:.95rem}
     </div>
     <div class="f" id="gStyle" style="display:none">
       <label for="style">Rebirth style</label>
-      <select id="style"><option value="s">One at a time (multiplier grows after each rebirth)</option><option value="a">All at once (save up, then rebirth through every level)</option><option value="f">Save up and buy everything at once (I can’t earn below 710 jumps)</option></select>
-      <div class="hint">All at once saves up the full cost of every rebirth at your current multiplier, then rebirths through each level back to back. Same cost, but slower, since the multiplier doesn’t grow along the way. The last option also saves up the jumps you rebuild afterwards, for when you can only earn at 710+ jumps.</div>
+      <select id="style"><option value="s">One at a time (multiplier grows after each rebirth)</option><option value="a">All at once (save up, then rebirth through every level)</option></select>
+      <div class="hint">All at once saves up the full cost of every rebirth at your current multiplier, then rebirths through each level back to back. Same cost, but slower, since the multiplier doesn’t grow along the way.</div>
     </div>
     <div class="f" id="gSp" style="display:none">
       <label for="tgtSp">Target amount</label>
@@ -221,7 +221,7 @@ dialog p{margin:0 0 16px;color:var(--muted);font-size:.95rem}
       <h2>Style comparison</h2>
       <div id="cmpList"></div>
       <div class="hint">The shortest bar is the fastest.</div>
-      <div class="hint">Save up everything also saves the jumps you rebuild afterwards, for when you can only earn at 710+ jumps.</div>
+      
     </div>
     <div class="panel" id="rAfk">
       <h2>Your AFK plan</h2>
@@ -341,7 +341,7 @@ function calculate(){
   const tgtR=parseInt($('tgtR').value), tgtJ=parseInt($('tgtJ').value);
   let tgtSp=parseFloat($('tgtSp').value);
   const afk=parseFloat($('afk').value);
-  const bal=getBal(), once=$('style').value!=='s', fl=$('style').value==='f', useAfk=$('useAfk').checked;
+  const bal=getBal(), once=$('style').value==='a', fl=false, useAfk=$('useAfk').checked;
 
   if(isNaN(income)||income<=0) return err('Enter an income per second greater than 0.');
   if(m!=='5'&&useAfk&&(isNaN(afk)||afk<=0||afk>24)) return err('Enter AFK hours per day between 0 and 24.');
@@ -430,7 +430,7 @@ function reachMode(income,mult,curR,curJ,tgtR,tgtJ,afk){
   else{
     H=(afk>0&&afk<=24&&days>0)?afk*days:Infinity;
   }
-  const c={base:income/mult,curR,curJ,mult,bal:getBal(),once:$('style').value!=='s',floor:$('style').value==='f'}, free=H===Infinity, lk=free?'n':$('lock').value;
+  const c={base:income/mult,curR,curJ,mult,bal:getBal(),once:$('style').value==='a',floor:false}, free=H===Infinity, lk=free?'n':$('lock').value;
   let R,J,label='You can reach',alt=null,maxRv=curR,capR=curR;
   if(lk==='j'){
     if(!okJ(tgtJ)) return err('Locked jumps must be a multiple of 10 between 0 and 750.');
@@ -525,7 +525,7 @@ load();
 function cmpShow(base,mult,curR,curJ,bal,R,J){
   const P=$('rCmp');
   if(R<=curR){P.style.display='none';return;}
-  const rows=[['One at a time',{}],['All at once',{once:1}],['Save up everything',{once:1,floor:1}]]
+  const rows=[['One at a time',{}],['All at once',{once:1}]]
     .map(([n,o])=>[n,sim(Object.assign({base,curR,curJ,mult,bal},o),R,J).h]);
   const mx=Math.max(...rows.map(r=>r[1])), mn=Math.min(...rows.map(r=>r[1]));
   P.style.display='';
