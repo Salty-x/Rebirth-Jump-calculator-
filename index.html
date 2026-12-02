@@ -4,172 +4,322 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Rebirth &amp; Jump Calculator</title>
-<meta name="description" content="Rebirth and jump calculator with AFK planning. Arabic and English." />
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+<meta name="description" content="Plan rebirths and jumps: cash, V-Bucks, income and time. English and Arabic." />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
 <style>
-:root{
-  --bg:#f3f1ec; --card:#fffdf8; --inset:#f0ede5; --border:#ddd8cb; --text:#23211c; --muted:#6f6a5d;
-  --accent:#b8791a; --accent-ink:#fff; --oc:#b8791a; --time:#0f7a6b; --danger:#b3261e; --danger-bg:#fbe9e7;
-  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#14161a; --card:#1c1f25; --inset:#14161a; --border:#2f333b; --text:#e9e6dd; --muted:#9a968a;
-    --accent:#e8b04a; --accent-ink:#1a1405; --oc:#e8b04a; --time:#4fd1b8; --danger:#ff8a80; --danger-bg:#3a1f1d;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#14161a; --card:#1c1f25; --inset:#14161a; --border:#2f333b; --text:#e9e6dd; --muted:#9a968a;
-  --accent:#e8b04a; --accent-ink:#1a1405; --oc:#e8b04a; --time:#4fd1b8; --danger:#ff8a80; --danger-bg:#3a1f1d;
-  color-scheme:dark;
-}
+:root{--bg:#131513;--card:#1b1e1b;--in:#141614;--tile:#202420;--bd:#2c312c;--tx:#e8ece6;--mu:#8a928a;--ac:#8ed02a;--acb:rgba(142,208,42,.14);--bl:#38b6ff;--blb:rgba(56,182,255,.1);--rd:#ff8a80;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root{--bg:#f1f3ee;--card:#fff;--in:#f4f6f0;--tile:#f6f8f2;--bd:#dde2d5;--tx:#1b2018;--mu:#667060;--ac:#4a8500;--acb:rgba(74,133,0,.12);--bl:#0a7bc2;--blb:rgba(10,123,194,.08);--rd:#b3261e;color-scheme:light}}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 "Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;padding:20px 14px 40px;display:flex;justify-content:center}
-.wrap{width:100%;max-width:540px}
-header{margin:6px 2px 18px}
-h1{font:700 1.6rem/1.15 Georgia,"Iowan Old Style","Times New Roman",serif;margin:0 0 4px;letter-spacing:-.01em}
-header p{margin:0;color:var(--muted);font-size:.9rem}
-.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:14px}
-.panel h2{font-size:.95rem;font-weight:700;margin:0 0 12px}
-.f{margin-bottom:12px}
-.f:last-child{margin-bottom:0}
-label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:5px}
-input,select{width:100%;padding:11px 12px;background:var(--inset);border:1px solid var(--border);border-radius:10px;color:var(--text);font:inherit;font-size:1rem;outline:none;transition:border-color .15s,box-shadow .15s}
-input:focus-visible,select:focus-visible,button:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.row{display:flex;gap:8px}
-.row select{width:92px;flex:none}
-.hint{font-size:.76rem;color:var(--muted);margin-top:4px}
-button.go{width:100%;padding:14px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;font:inherit;font-weight:700;font-size:1.02rem;cursor:pointer;transition:transform .1s,filter .15s}
-button.go:hover{filter:brightness(1.07)}
-button.go:active{transform:scale(.985)}
-#err{display:none;background:var(--danger-bg);border:1px solid var(--danger);color:var(--danger);padding:12px;border-radius:10px;font-size:.9rem;margin-bottom:14px}
-#out{display:none}
-.hero{text-align:center;padding:22px 16px}
-.hero .big{font:700 2.3rem/1.1 Georgia,"Times New Roman",serif;color:var(--time);margin:4px 0 6px;letter-spacing:-.01em}
-.hero .sub{color:var(--muted);font-size:.88rem}
-.stats{display:grid;gap:0}
-.s{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:.93rem}
-.s:last-child{border-bottom:0;padding-bottom:0}
-.s:first-child{padding-top:0}
-.s span:first-child{color:var(--muted)}
-.s b{text-align:end}
-.oc{color:var(--oc)}
-.tm{color:var(--time)}
-.foot{font-size:.76rem;color:var(--muted);text-align:center;margin-top:4px}
-.panel{box-shadow:0 10px 28px -16px rgba(0,0,0,.35)}
-.hero{background:linear-gradient(165deg,var(--card),var(--inset))}
-.tools{display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px}
-.tools .mini{margin:0}
-.cmp{margin-bottom:12px}
-.cmp .bar{margin:6px 0 0}
-.cmpTop{display:flex;justify-content:space-between;gap:10px;font-size:.93rem}
-.cmp.best .cmpTop b{color:var(--time)}
-.g-en,.g-ar{font-size:.93rem;line-height:1.6}
-.g-en ol,.g-ar ol{padding-inline-start:1.3em;margin:0 0 12px}
-.g-en li,.g-ar li{margin-bottom:8px}
-html[lang=ar] .g-en,html:not([lang=ar]) .g-ar{display:none}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Inter","Segoe UI",system-ui,sans-serif;padding:18px 14px 44px}
 html[lang=ar] *{font-family:"Tajawal","Segoe UI",system-ui,sans-serif}
-html[lang=ar] .s b,html[lang=ar] .big,html[lang=ar] #rIncTxt,html[lang=ar] #rDays,html[lang=ar] #rsRoi{unicode-bidi:plaintext}
-dialog{max-height:85vh;overflow:auto}
-.bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--inset);border:1px solid var(--border);margin:10px 0 6px}
+.wrap{max-width:1040px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+h1{font-size:1.45rem;margin:0 0 2px;letter-spacing:-.01em}
+.sub{color:var(--mu);font-size:.86rem;margin:0}
+.tools{display:flex;gap:8px}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:7px 12px;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+.chip:hover{border-color:var(--ac)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:4px;max-width:420px;margin-bottom:14px}
+.seg button{border:0;background:transparent;color:var(--mu);font:inherit;font-weight:600;padding:10px;border-radius:10px;cursor:pointer}
+.seg button.on{background:var(--tile);color:var(--tx);box-shadow:inset 0 0 0 1px var(--bd)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px}
+.hd{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.hd i{font-style:normal;font-size:.75rem;font-weight:700;color:var(--ac);background:var(--acb);border-radius:9px;padding:8px 9px}
+.hd h2{font-size:1.05rem;margin:0}
+.hd p{margin:0;color:var(--mu);font-size:.8rem}
+.f{margin-bottom:14px}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--mu);margin-bottom:6px}
+input,select{width:100%;padding:11px 12px;background:var(--in);border:1px solid var(--bd);border-radius:12px;color:var(--tx);font:inherit;font-size:1rem;outline:none}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{border-color:var(--ac);box-shadow:0 0 0 3px var(--acb)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row{display:flex;gap:8px}
+.row select{width:84px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.chips span{font-size:.74rem;color:var(--mu);margin-inline-end:2px}
+.chips button{border:1px solid var(--bd);background:var(--in);color:var(--tx);border-radius:9px;padding:5px 10px;font:inherit;font-size:.78rem;font-weight:600;cursor:pointer}
+.warn{background:rgba(255,138,128,.1);border:1px solid var(--rd);color:var(--rd);border-radius:12px;padding:12px;font-size:.9rem}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.tiles{grid-template-columns:1fr}}
+.tile{background:var(--tile);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.tile.bl{border-color:var(--bl);background:var(--blb)}
+.tile.wide{grid-column:1/-1}
+.lb{font-size:.74rem;color:var(--mu);font-weight:600}
+.v{font-size:1.5rem;font-weight:700;margin:4px 0 2px;letter-spacing:-.01em;word-break:break-word}
+.bl .v{color:var(--bl)}
+.s{font-size:.74rem;color:var(--mu)}
+.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--in);margin:8px 0 0}
 .bar i{display:block;height:100%;transition:width .25s}
-#barNow{background:var(--time)}
-#barGain{background:var(--accent)}
-.tog{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:.92rem;font-weight:600;cursor:pointer}
-.tog input{width:20px;height:20px;padding:0;accent-color:var(--accent)}
-input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--accent);height:32px}
-.mini{margin-top:10px;padding:8px 14px;border:1px solid var(--border);background:var(--inset);color:var(--text);border-radius:10px;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
-dialog{border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);padding:20px;width:min(92vw,400px)}
+.cmp{margin-top:12px}
+.ct{display:flex;justify-content:space-between;font-size:.88rem;margin-top:8px}
+.best b{color:var(--ac)}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--ac);height:30px;margin-top:6px}
+details{margin-top:10px;background:var(--tile);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;font-size:.84rem}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--mu);margin:8px 0 0}
+dialog{border:1px solid var(--bd);border-radius:18px;background:var(--card);color:var(--tx);padding:20px;width:min(92vw,420px);max-height:85vh;overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.6)}
-dialog h2{font:700 1.2rem/1.2 Georgia,"Times New Roman",serif;margin:0 0 8px}
-dialog p{margin:0 0 16px;color:var(--muted);font-size:.95rem}
-@media (max-width:380px){.g2{grid-template-columns:1fr}}
+dialog h2{margin:0 0 10px;font-size:1.15rem}
+.ge,.ga{font-size:.9rem;line-height:1.65}
+.ge ol,.ga ol{padding-inline-start:1.3em;margin:0 0 10px}
+.ge li,.ga li{margin-bottom:6px}
+html[lang=ar] .ge,html:not([lang=ar]) .ga{display:none}
+.ok{width:100%;padding:12px;border:0;border-radius:12px;background:var(--ac);color:#10200a;font:inherit;font-weight:700;cursor:pointer;margin-top:6px}
+html[lang=ar] .v,html[lang=ar] .s,html[lang=ar] .ct b{unicode-bidi:plaintext}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="tools"><button class="mini" type="button" id="helpBtn">How to use</button><button class="mini" type="button" id="langBtn">عربي</button></div>
-    <h1>Rebirth &amp; jump calculator</h1>
-    <p>1000 Sx = 1 Sp, 1000 Sp = 1 Oc. Jumps move in steps of 10.</p>
+    <div><h1>Rebirth &amp; jump calculator</h1><p class="sub">Plan your climb in jumps, rebirths, cash and V-Bucks.</p></div>
+    <div class="tools"><button class="chip" id="helpBtn" type="button">How to use</button><button class="chip" id="langBtn" type="button">عربي</button></div>
   </header>
 
-  <div class="panel">
-    <div class="f">
-      <label for="mode">What do you want to work out?</label>
-      <select id="mode">
-        <option value="1">Reach target jumps (no rebirths)</option>
-        <option value="2">Rebirth grind (current jumps → target rebirth)</option>
-        <option value="3">Rebirth grind + extra jumps at the end</option>
-        <option value="4">Time to earn a specific amount</option>
-        <option value="5">Plan rebirths with sliders (time limit optional)</option>
-      </select>
-    </div>
-    <div class="g2" id="incomeRow">
-      <div class="f">
-        <label for="income">Income per second (Sx)</label>
-        <input type="number" id="income" step="any" min="0" inputmode="decimal" placeholder="e.g. 9.01" />
+  <div class="seg"><button class="on" id="tab1" type="button">Reach a target</button><button id="tab2" type="button">Use my time</button></div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="hd"><i>01</i><div><h2>Plan your climb</h2><p>Enter where you are and where you want to go.</p></div></div>
+      <div class="g2">
+        <div class="f"><label for="inc">Income per second</label>
+          <div class="row"><input type="number" id="inc" min="0" step="any" inputmode="decimal" placeholder="100" /><select id="incU" aria-label="Unit"><option value="sx">Sx</option><option value="sp">Sp</option></select></div></div>
+        <div class="f"><label for="mult">Multiplier</label><input type="number" id="mult" min="0" step="any" inputmode="decimal" placeholder="1" /></div>
       </div>
-      <div class="f" id="gMult">
-        <label for="multiplier">Current multiplier (x)</label>
-        <input type="number" id="multiplier" step="any" min="0" inputmode="decimal" placeholder="e.g. 21.0" />
+      <div class="g2">
+        <div class="f"><label for="curR">Current rebirth</label><input type="number" id="curR" min="0" max="100" step="1" inputmode="numeric" placeholder="0" /></div>
+        <div class="f"><label for="curJ">Current jumps</label><input type="number" id="curJ" min="0" max="1000" step="10" inputmode="numeric" placeholder="0" /></div>
       </div>
-    </div>
-    <div class="f">
-      <label for="bal">Currency you have right now (optional)</label>
-      <div class="row">
-        <input type="number" id="bal" step="any" min="0" inputmode="decimal" placeholder="e.g. 3.5" />
-        <select id="balUnit" aria-label="Unit"><option value="1e27">Oc</option><option value="1e24">Sp</option><option value="1e21">Sx</option></select>
+      <div class="g2 t1">
+        <div class="f"><label for="tgtR">Target rebirth</label><input type="number" id="tgtR" min="0" max="100" step="1" inputmode="numeric" placeholder="1" />
+          <div class="chips" data-for="tgtR"><span>Quick add</span><button type="button" data-a="1">+1</button><button type="button" data-a="5">+5</button><button type="button" data-a="10">+10</button><button type="button" data-a="max">Max</button></div></div>
+        <div class="f"><label for="tgtJ">Jumps to end on</label><input type="number" id="tgtJ" min="0" max="1000" step="10" inputmode="numeric" placeholder="0" />
+          <div class="chips" data-for="tgtJ"><span>Quick add</span><button type="button" data-a="10">+10</button><button type="button" data-a="100">+100</button><button type="button" data-a="max">Max</button></div></div>
       </div>
-      <div class="hint">Counted toward the cost, so it shortens the time needed.</div>
-    </div>
-    <div class="g2" id="curRow">
-      <div class="f">
-        <label for="curR">Current rebirth</label>
-        <input type="number" id="curR" min="0" max="75" step="1" inputmode="numeric" placeholder="0 – 75" />
+      <div class="g2">
+        <div class="f"><label for="afk">Hours you AFK per day</label><input type="number" id="afk" min="0" max="24" step="any" inputmode="decimal" placeholder="1" /></div>
+        <div class="f t2"><label for="days">Days</label><input type="number" id="days" min="0" step="any" inputmode="decimal" placeholder="1" /></div>
       </div>
-      <div class="f">
-        <label for="curJ">Current jumps</label>
-        <input type="number" id="curJ" min="0" max="750" step="10" inputmode="numeric" placeholder="0 – 750" />
+      <div class="f" style="margin-bottom:0"><label for="bal">Currency you have (optional)</label>
+        <div class="row"><input type="number" id="bal" min="0" step="any" inputmode="decimal" placeholder="0" /><select id="balU" aria-label="Unit"><option value="1e27">Oc</option><option value="1e24">Sp</option><option value="1e21">Sx</option></select></div></div>
+    </section>
+
+    <section class="card">
+      <div class="hd"><i>02</i><div><h2>Your answer</h2><p>Updates as you type.</p></div></div>
+      <div class="warn" id="msg" hidden></div>
+      <div id="res">
+        <div class="tiles">
+          <div class="tile"><div class="lb">Cash required</div><div class="v" id="cash">–</div><div class="s" id="cashS"></div></div>
+          <div class="tile bl"><div class="lb">V-Bucks required</div><div class="v" id="vb">–</div><div class="s" id="vbS"></div></div>
+          <div class="tile"><div class="lb">Income after</div><div class="v" id="inc2">–</div><div class="s" id="inc2S"></div><div class="bar"><i id="b1" style="background:var(--ac)"></i><i id="b2" style="background:var(--bl)"></i></div></div>
+          <div class="tile"><div class="lb">Estimated time</div><div class="v" id="time">–</div><div class="s" id="timeS"></div></div>
+          <div class="tile wide t2" id="slideBox"><div class="lb">Rebirths to do</div><div class="v" id="rsV">–</div><input type="range" id="rs" min="0" max="1" step="1" value="0" aria-label="Rebirths to do" /></div>
+        </div>
+        <div class="tile cmp" id="cmpBox" hidden>
+          <div class="lb">Style comparison</div><div id="cmpList"></div>
+          <div class="s" style="margin-top:10px">The shortest bar is the fastest.</div>
+          <div class="s">One at a time: your multiplier grows after each rebirth.</div>
+          <div class="s">All at once: you save up first, then rebirth through every level.</div>
+        </div>
       </div>
-    </div>
-    <div class="f" id="gLock" style="display:none">
-      <label for="lock">Lock a target</label>
-      <select id="lock">
-        <option value="n">Nothing: show the most I can reach</option>
-        <option value="j">Lock final jumps, find max rebirth</option>
-        <option value="r">Lock rebirth, find max jumps</option>
-      </select>
-    </div>
-    <div class="f" id="gCap" style="display:none">
-      <label for="cap">Stop rebirthing when one takes longer than (hours)</label>
-      <input type="number" id="cap" min="0" step="any" inputmode="decimal" placeholder="e.g. 6 (optional)" />
-      <div class="hint">Your owned currency counts as free. Time left after the last worthwhile rebirth goes into jumps.</div>
-    </div>
-    <div class="g2" id="tgtRow">
-      <div class="f" id="gTR">
-        <label for="tgtR" id="tgtRLabel">Target rebirth</label>
-        <input type="number" id="tgtR" min="1" max="75" step="1" inputmode="numeric" placeholder="1 – 75" />
-      </div>
-      <div class="f" id="gTJ">
-        <label for="tgtJ" id="tgtJLabel">Target jumps</label>
-        <input type="number" id="tgtJ" min="0" max="750" step="10" inputmode="numeric" placeholder="10 – 750" />
-      </div>
-    </div>
-    <div class="f" id="gStyle" style="display:none">
-      <label for="style">Rebirth style</label>
-      <select id="style"><option value="s">One at a time (multiplier grows after each rebirth)</option><option value="a">All at once (save up, then rebirth through every level)</option></select>
-      <div class="hint">All at once saves up the full cost of every rebirth at your current multiplier, then rebirths through each level back to back. Same cost, but slower, since the multiplier doesn’t grow along the way.</div>
-    </div>
-    <div class="f" id="gSp" style="display:none">
-      <label for="tgtSp">Target amount</label>
-      <div class="row">
-        <input type="number" id="tgtSp" step="any" min="0" inputmode="decimal" placeholder="e.g. 5" />
+      <details><summary>How is this calculated?</summary>
+        <p>Each rebirth needs 10 × its number in jumps, then resets your jumps to 0.</p>
+        <p>Each rebirth adds +0.5x to your multiplier.</p>
+        <p>V-Bucks are bought directly: 35 per jump (350 for 10) and 300 per rebirth.</p></details>
+    </section>
+  </div>
+</div>
+
+<dialog id="guide">
+<div class="ge"><h2>How to use</h2><ol>
+<li>Enter your income per second and pick Sx or Sp.</li>
+<li>Add your multiplier, current rebirth and jumps. Jumps move in steps of 10.</li>
+<li>Reach a target: set the rebirth and jumps you want, then read the cash, V-Bucks, income and time.</li>
+<li>Use my time: enter hours per day and days to see the most you can reach, and drag the slider to compare.</li>
+<li>Optional: add the currency you already have. It counts as free.</li>
+<li>Check the comparison to see if one at a time or all at once is faster.</li></ol>
+<p>Each rebirth resets your jumps to 0 and adds +0.5x.</p></div>
+<div class="ga" dir="rtl"><h2>طريقة الاستخدام</h2><ol>
+<li>أدخل دخلك في الثانية واختر Sx أو Sp.</li>
+<li>أضف المضاعف والريبيرث والقفزات الحالية. القفزات تكون بمضاعفات العشرة.</li>
+<li>احسب الهدف: حدّد الريبيرث والقفزات التي تريدها، وستظهر العملة وV-Bucks والدخل والوقت.</li>
+<li>استخدم وقتي: أدخل ساعات اليوم وعدد الأيام لتعرف أقصى ما تصل إليه، وحرّك المنزلق للمقارنة.</li>
+<li>اختياري: أضف العملة التي تملكها الآن، وتُحتسب مجانًا.</li>
+<li>راجع المقارنة لتعرف هل واحد تلو الآخر أسرع أم دفعة واحدة.</li></ol>
+<p>كل ريبيرث يُرجع القفزات إلى الصفر ويضيف +0.5x.</p></div>
+<button class="ok" id="guideOk" type="button">Got it</button>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const SUFX={k:1e3,M:1e6,B:1e9,T:1e12,Qa:1e15,Qi:1e18,Sx:1e21,Sp:1e24,Oc:1e27};
+// Cost of every 10 jumps (0-10 ... 990-1000). 80-190 is one 560M step in the game's chart.
+const TIERS=('259 1.6k 9.95k 61.6k 381k 2.36M 14.6M 90.5M 560M'+' 0'.repeat(10)+' 287Qa 1.78Qi 11.0Qi 68.2Qi 422Qi 2.61Sx 10.9Sx 28.3Sx 70.9Sx 160Sx 303Sx 499Sx 814Sx '+
+'1.32Sp 2.12Sp 3.33Sp 5.12Sp 7.61Sp 10.8Sp 14.6Sp 18.6Sp 22.7Sp 27.7Sp 33.7Sp 41.1Sp 50.1Sp 60.5Sp 73Sp 87.3Sp '+
+'103Sp 122Sp 143Sp 165Sp 189Sp 214Sp 239Sp 277Sp 338Sp 412Sp 503Sp 612Sp 745Sp 905Sp 1.09Oc 1.32Oc '+
+'1.6Oc 1.93Oc 2.32Oc 2.79Oc 3.33Oc 3.97Oc 4.71Oc 5.56Oc 6.54Oc 7.65Oc 8.91Oc '+
+'10Oc 11.1Oc 12.2Oc 13.5Oc 14.9Oc 16.5Oc 18.2Oc 20Oc 22Oc 24.2Oc 26.5Oc 29.1Oc 31.8Oc 34.7Oc 37.7Oc 41Oc 44.4Oc 48Oc 51.7Oc 55.5Oc 59.4Oc 63.3Oc 67.3Oc 71.2Oc 75.1Oc').split(' ').map(s=>{const m=s.match(/^([\d.]+)([A-Za-z]*)$/);return parseFloat(m[1])*(SUFX[m[2]]||1);});
+const jumpCost=(a,b)=>b>a?TIERS.slice(a/10,b/10).reduce((x,y)=>x+y,0):0;
+const SHOW=[['Oc',1e27],['Sp',1e24],['Sx',1e21],['Qi',1e18],['Qa',1e15],['T',1e12],['B',1e9],['M',1e6],['k',1e3]];
+const fmtN=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function fmt(v){for(const [n,s] of SHOW) if(v>=s) return fmtN(v/s)+' '+n; return fmtN(v);}
+function fmtTime(h){const m=Math.round(h*60),d=Math.floor(m/1440),hr=Math.floor(m%1440/60),p=[];if(d)p.push(d+'d');if(hr||d)p.push(hr+'h');p.push(m%60+'m');return p.join(' ');}
+
+// Rebirth up to R, then buy J jumps. once=true: save up for the whole chain at the current multiplier.
+function sim(c,R,J,once){
+  let h=0,k=0,am=c.mult,left=c.bal;
+  const pay=(s,m)=>{const p=Math.min(left,s);left-=p;h+=(s-p)/(c.base*m*3600);k+=s;};
+  if(R<=c.curR){pay(jumpCost(c.curJ,J),am);return{h,k,am};}
+  if(once){let s=0;for(let r=c.curR+1;r<=R;r++) s+=jumpCost(r===c.curR+1?c.curJ:0,r*10);pay(s,am);am+=.5*(R-c.curR);}
+  else for(let r=c.curR+1;r<=R;r++){pay(jumpCost(r===c.curR+1?c.curJ:0,r*10),am);am+=.5;}
+  if(J>0) pay(jumpCost(0,J),am);
+  return{h,k,am};
+}
+function maxJ(c,R,H){let b=-1;for(let J=R>c.curR?0:c.curJ;J<=1000;J+=10){if(sim(c,R,J,false).h>H+1e-9)break;b=J;}return b;}
+
+const num=id=>{const v=parseFloat($(id).value);return isNaN(v)?NaN:v;};
+let TAB=1,RO=null;
+const IDS=['inc','incU','mult','curR','curJ','tgtR','tgtJ','afk','days','bal','balU'];
+function show(msg){const m=$('msg');m.hidden=!msg;$('res').hidden=!!msg;if(msg)m.textContent=msg;}
+
+function compute(keep){
+  if(!keep) RO=null;
+  const U=$('incU').value==='sp'?1e24:1e21, inc=num('inc')*U, mult=num('mult'), curR=num('curR'), curJ=num('curJ'), afk=num('afk'), days=num('days');
+  const c={inc,mult,base:inc/mult,curR,curJ,bal:(num('bal')>0?num('bal'):0)*parseFloat($('balU').value)};
+  const okJ=v=>v>=0&&v<=1000&&v%10===0, MSGJ='Jumps must be a multiple of 10 between 0 and 1000.';
+  document.querySelectorAll('.t1').forEach(e=>e.hidden=TAB!==1);
+  document.querySelectorAll('.t2').forEach(e=>e.hidden=TAB!==2);
+  if(!(inc>0)||!(mult>0)) return show('Enter your income and multiplier.');
+  if(!(Number.isInteger(curR)&&curR>=0&&curR<=100)) return show('Rebirth must be between 0 and 100.');
+  if(!okJ(curJ)) return show(MSGJ);
+  let R,J,H=null;
+  if(TAB===1){
+    R=num('tgtR');J=num('tgtJ');
+    if(!(Number.isInteger(R)&&R>=curR&&R<=100)) return show('Target rebirth must be at least your current rebirth.');
+    if(!okJ(J)) return show(MSGJ);
+    if(R===curR&&J<=curJ) return show('Your target is already reached.');
+  }else{
+    if(!(afk>0&&afk<=24&&days>0)) return show('Enter hours per day and days.');
+    H=afk*days;
+    let mx=curR; for(let r=curR+1;r<=100;r++){if(sim(c,r,0,false).h>H+1e-9)break;mx=r;}
+    R=RO!==null?Math.max(curR,Math.min(RO,mx)):mx; J=maxJ(c,R,H);
+    if(R===curR&&J<=curJ){
+      const need=Math.min(curJ<1000?sim(c,curR,curJ+10,false).h:Infinity,curR<100?sim(c,curR+1,0,false).h:Infinity);
+      return show('These hours won’t progress you yet.'+(isFinite(need)?' The next step needs '+fmtTime(need)+'.':''));
+    }
+    if(RO===null){$('rs').min=curR;$('rs').max=mx;$('rs').value=R;}
+    $('rsV').textContent='Rebirth '+R; $('slideBox').hidden=mx<=curR;
+  }
+  show(null);
+  const s=sim(c,R,J,false), reb=R-curR, jm=reb>0?J:J-curJ;
+  $('cash').textContent=fmt(s.k);
+  $('cashS').textContent='Rebirth '+R+(J>0?' + '+J+' jumps':'');
+  $('vb').textContent=(reb*300+jm*35).toLocaleString('en-US');
+  $('vbS').textContent=reb+' × 300 + '+jm+' × 35';
+  $('inc2').textContent=fmt(inc*s.am/mult)+' / s';
+  $('inc2S').textContent=s.am>mult?'+'+((s.am/mult-1)*100).toFixed(1)+'% income ('+mult.toFixed(1)+'x → '+s.am.toFixed(1)+'x)':'';
+  const sh=mult/s.am*100; $('b1').style.width=sh+'%'; $('b2').style.width=(100-sh)+'%';
+  $('time').textContent=fmtTime(s.h);
+  $('timeS').textContent=H!==null?'uses '+fmtTime(s.h)+' of '+fmtTime(H):(afk>0?'about '+(s.h/afk).toFixed(1)+' days at '+afk+' h/day':'At '+fmt(inc)+'/sec');
+  if(reb>0){
+    const rows=[['One at a time',s.h],['All at once',sim(c,R,J,true).h]], mx2=Math.max(...rows.map(r=>r[1])), mn=Math.min(...rows.map(r=>r[1]));
+    $('cmpList').innerHTML=rows.map(([n,h])=>'<div class="'+(h===mn?'best':'')+'"><div class="ct"><span>'+n+'</span><b>'+fmtTime(h)+(h===mn?' ★':'')+'</b></div><div class="bar"><i style="width:'+(mx2>0?h/mx2*100:0)+'%;background:var(--'+(h===mn?'ac':'mu')+')"></i></div></div>').join('');
+    $('cmpBox').hidden=false;
+  }else $('cmpBox').hidden=true;
+}
+
+function save(){try{const d={tab:TAB};IDS.forEach(i=>d[i]=$(i).value);localStorage.setItem('rjc_v4',JSON.stringify(d));}catch(e){}}
+function setTab(t){TAB=t;$('tab1').classList.toggle('on',t===1);$('tab2').classList.toggle('on',t===2);}
+try{const d=JSON.parse(localStorage.getItem('rjc_v4')||'null');if(d){IDS.forEach(i=>{if(d[i]!==undefined)$(i).value=d[i];});setTab(d.tab||1);}}catch(e){}
+IDS.forEach(i=>$(i).addEventListener('input',()=>{compute();save();}));
+['curJ','tgtJ'].forEach(i=>$(i).addEventListener('change',()=>{const v=parseFloat($(i).value);if(!isNaN(v)){$(i).value=Math.max(0,Math.min(1000,Math.round(v/10)*10));compute();save();}}));
+$('tab1').onclick=()=>{setTab(1);compute();save();};
+$('tab2').onclick=()=>{setTab(2);compute();save();};
+$('rs').addEventListener('input',()=>{RO=parseInt($('rs').value);compute(true);});
+document.querySelectorAll('.chips').forEach(ch=>ch.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const el=$(ch.dataset.for),mx=parseFloat(el.max);
+  el.value=b.dataset.a==='max'?mx:Math.min(mx,(parseFloat(el.value)||0)+parseFloat(b.dataset.a));compute();save();}));
+
+// ---- Language layer (English / Arabic) ----
+let LANG='en';
+const AR={
+'Rebirth & jump calculator':'حاسبة الريبيرث والقفزات',
+'Plan your climb in jumps, rebirths, cash and V-Bucks.':'خطّط صعودك بالقفزات والريبيرث والعملة وV-Bucks.',
+'How to use':'طريقة الاستخدام','Reach a target':'احسب الهدف','Use my time':'استخدم وقتي',
+'Plan your climb':'خطّط صعودك','Enter where you are and where you want to go.':'أدخل وضعك الحالي والهدف الذي تريده.',
+'Income per second':'الدخل في الثانية','Multiplier':'المضاعف','Current rebirth':'الريبيرث الحالي','Current jumps':'القفزات الحالية',
+'Target rebirth':'الريبيرث المطلوب','Jumps to end on':'القفزات في النهاية','Quick add':'إضافة سريعة','Max':'الأقصى',
+'Hours you AFK per day':'ساعات AFK في اليوم','Days':'الأيام','Currency you have (optional)':'العملة التي تملكها (اختياري)',
+'Your answer':'النتيجة','Updates as you type.':'تتحدّث أثناء الكتابة.','Cash required':'العملة المطلوبة','V-Bucks required':'V-Bucks المطلوبة',
+'Income after':'الدخل بعد ذلك','Estimated time':'الوقت المتوقع','Rebirths to do':'عدد الريبيرث','Style comparison':'مقارنة الأساليب',
+'One at a time':'واحد تلو الآخر','All at once':'دفعة واحدة','The shortest bar is the fastest.':'الشريط الأقصر هو الأسرع.',
+'One at a time: your multiplier grows after each rebirth.':'واحد تلو الآخر: يزيد مضاعفك بعد كل ريبيرث.',
+'All at once: you save up first, then rebirth through every level.':'دفعة واحدة: تدّخر أولًا ثم تعمل ريبيرث عبر كل المستويات.',
+'How is this calculated?':'كيف يُحسب هذا؟',
+'Each rebirth needs 10 × its number in jumps, then resets your jumps to 0.':'كل ريبيرث يحتاج قفزات تساوي 10 × رقمه، ثم تعود قفزاتك إلى الصفر.',
+'Each rebirth adds +0.5x to your multiplier.':'كل ريبيرث يضيف +0.5x إلى مضاعفك.',
+'V-Bucks are bought directly: 35 per jump (350 for 10) and 300 per rebirth.':'تُشترى V-Bucks مباشرة: 35 لكل قفزة (350 لكل 10) و300 لكل ريبيرث.',
+'Enter your income and multiplier.':'أدخل دخلك والمضاعف.','Rebirth must be between 0 and 100.':'يجب أن يكون الريبيرث بين 0 و100.',
+'Jumps must be a multiple of 10 between 0 and 1000.':'يجب أن تكون القفزات من مضاعفات العشرة بين 0 و1000.',
+'Target rebirth must be at least your current rebirth.':'يجب ألا يقل الريبيرث المطلوب عن الحالي.',
+'Your target is already reached.':'لقد بلغت هدفك بالفعل.','Enter hours per day and days.':'أدخل ساعات اليوم وعدد الأيام.',
+'These hours won’t progress you yet.':'هذه الساعات لا تكفي للتقدّم بعد.','Got it':'فهمت','Unit':'الوحدة'
+};
+const PAT=[
+[/^Rebirth (\d+)(?: \+ (\d+) jumps)?$/,(r,j)=>'ريبيرث '+r+(j?' + '+j+' قفزة':'')],
+[/^(\d+) jumps$/,n=>n+' قفزة'],
+[/^about (.+) days at (.+) h\/day$/,(d,h)=>'حوالي '+d+' يوم بمعدل '+h+' ساعة يوميًا'],
+[/^uses (.+) of (.+)$/,(a,b)=>'يستخدم '+a+' من '+b],
+[/^At (.+)\/sec$/,v=>'بمعدل '+v+' / ث'],
+[/^\+([\d.]+)% income \((.+)\)$/,(p,m)=>'+'+p+'% زيادة في الدخل ('+m+')'],
+[/^The next step needs (.+)\.$/,t=>'الخطوة التالية تحتاج '+t+'.']
+];
+const orig=new WeakMap(),wrote=new WeakMap();
+const u=s=>s.replace(/(\d+)d\b/g,'$1ي').replace(/(\d+)h\b/g,'$1س').replace(/(\d+)m\b/g,'$1د').replace(/ \/ s\b/g,' / ث');
+function conv(t){
+  if(AR[t]) return AR[t];
+  for(const [re,fn] of PAT){const m=t.match(re);if(m) return u(fn(...m.slice(1)));}
+  const p=t.split(/(?<=\.)\s+/);
+  return p.length>1?p.map(conv).join(' '):u(t);
+}
+const tr=s=>{const t=s.trim();return t?s.replace(t,()=>conv(t)):s;};
+function loc(n){
+  if(n.nodeType===3){const v=n.nodeValue;if(wrote.get(n)===v||!v.trim())return;orig.set(n,v);const r=tr(v);wrote.set(n,r);if(r!==v)n.nodeValue=r;}
+  else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.tagName)) n.childNodes.forEach(loc);
+}
+new MutationObserver(ms=>{if(LANG!=='ar')return;ms.forEach(m=>m.type==='characterData'?loc(m.target):m.addedNodes.forEach(loc));}).observe(document.body,{childList:true,subtree:true,characterData:true});
+function setLang(l){
+  LANG=l;const h=document.documentElement;h.lang=l;h.dir=l==='ar'?'rtl':'ltr';
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  for(let n;n=w.nextNode();){
+    if(n.parentNode.closest('script,style'))continue;
+    const v=n.nodeValue;if(!v.trim())continue;
+    if(wrote.get(n)!==v)orig.set(n,v);
+    const r=l==='ar'?tr(orig.get(n)):orig.get(n);wrote.set(n,r);if(r!==v)n.nodeValue=r;
+  }
+  document.querySelectorAll('[aria-label]').forEach(e=>{if(!e.dataset.oa)e.dataset.oa=e.getAttribute('aria-label');e.setAttribute('aria-label',l==='ar'?tr(e.dataset.oa):e.dataset.oa);});
+  document.title=l==='ar'?'حاسبة الريبيرث والقفزات':'Rebirth & Jump Calculator';
+  $('langBtn').textContent=l==='ar'?'EN':'عربي';
+  try{localStorage.setItem('rjc_lang',l);}catch(e){}
+  compute(true);
+}
+$('langBtn').onclick=()=>setLang(LANG==='ar'?'en':'ar');
+$('helpBtn').onclick=()=>$('guide').showModal&&$('guide').showModal();
+$('guideOk').onclick=()=>$('guide').close();
+$('guide').addEventListener('click',e=>{if(e.target===$('guide'))$('guide').close();});
+setTab(TAB);
+let sl=null;try{sl=localStorage.getItem('rjc_lang');}catch(e){}
+// Defaults: simple numbers so the answer shows right away.
+if(!localStorage.getItem('rjc_v4')){const D={inc:100,mult:1,curR:0,curJ:0,tgtR:1,tgtJ:0,afk:8,days:1};Object.keys(D).forEach(k=>$(k).value=D[k]);}
+setLang(sl||((navigator.language||'').startsWith('ar')?'ar':'en'));
+try{if(!localStorage.getItem('rjc_seen')){localStorage.setItem('rjc_seen','1');if($('guide').showModal)$('guide').showModal();}}catch(e){}
+</script>
+</body>
+</html>
+step="any" min="0" inputmode="decimal" placeholder="e.g. 5" />
         <select id="spUnit" aria-label="Unit"><option value="1e27">Oc</option><option value="1e24">Sp</option><option value="1e21">Sx</option></select>
       </div>
     </div>
